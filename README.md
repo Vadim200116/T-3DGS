@@ -61,7 +61,9 @@ python train.py -s [path to dataset] --masks [path to masks] --disable_transient
 ```
 - Masks should be in `.png` format.
 - Masks can have any naming format.
-- Images and masks are matched based on their positions in the [nasorted](https://www.geeksforgeeks.org/python-natsorted-function/) lists of image filenames and mask filenames.
+- White pixels are kept, black pixels are ignored.
+- Images and masks are matched based on their positions in the [natsorted](https://www.geeksforgeeks.org/python-natsorted-function/) lists of training image filenames and mask filenames.
+- If some images have no mask, name each mask `<index>.png`, where the index is the image's position in that list, starting from 0. Images without a mask are used in full.
 - It is recommended to slightly dilate your masks to account for potential inaccuracies. Use the `--mask_dilate` flag (default is 5).
 
 ### Bechmarking

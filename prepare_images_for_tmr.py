@@ -1,8 +1,9 @@
 import os
-import glob
 from PIL import Image
 from tqdm import tqdm
 from argparse import ArgumentParser
+from natsort import natsorted
+from scene.dataset_readers import readColmapSceneInfo
 
 def resize_image(image_path, scale_factor):
     with Image.open(image_path) as img:
@@ -18,14 +19,15 @@ def rename_and_copy_images(src_dir, dest_dir, scale_factor):
     if not os.path.exists(dest_dir):
         os.makedirs(dest_dir)
 
-    images = glob.glob(os.path.join(src_dir, "*.JPG"))
-
-    images = sorted(filter(lambda x: x.find("clutter") != -1, images))
-    for i, image_path in tqdm(enumerate(images)):
+    # The same images in the same order as in extract_tmr_prompt.py
+    scene_path, images_folder = os.path.split(os.path.abspath(src_dir))
+    scene_info = readColmapSceneInfo(scene_path, images_folder, "", "", eval=True, train_test_exp=False)
+    cameras = natsorted(scene_info.train_cameras, key=lambda c: c.image_name)
+    for i, camera in tqdm(enumerate(cameras)):
         new_file_name = f"{i:05d}.jpg"
         new_file_path = os.path.join(dest_dir, new_file_name)
 
-        resized_img = resize_image(image_path, scale_factor)
+        resized_img = resize_image(camera.image_path, scale_factor)
         resized_img.save(new_file_path, "JPEG")
 
 def main():
@@ -36,7 +38,7 @@ def main():
         "-s",
         type=str,
         required=True,
-        help="Source directory containing the images"
+        help="Images directory of a COLMAP scene"
     )
     
     parser.add_argument(
