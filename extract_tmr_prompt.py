@@ -10,6 +10,7 @@ import torch
 from utils.general_utils import prep_img
 from utils.transient_utils import DinoFeatureExatractor, dilate_mask, FeatUp_FeatureExtractor, ConvDPT
 from tqdm import tqdm 
+from natsort import natsorted
 from gaussian_renderer import render
 from PIL import Image
 import torch.nn.functional as F
@@ -26,7 +27,7 @@ class Arguments:
 class GaussianSplattingScene:
     def __init__(self, source_path, resolution):
         scene_info = sceneLoadTypeCallbacks["Colmap"](source_path, "images", "", "", eval=True, train_test_exp=False)
-        self.train_cameras = cameraList_from_camInfos(scene_info.train_cameras, 1, Arguments(resolution), False)
+        self.train_cameras = cameraList_from_camInfos(natsorted(scene_info.train_cameras, key=lambda c: c.image_name), 1, Arguments(resolution), False)
 
 
 class GaussianSplattingModel:

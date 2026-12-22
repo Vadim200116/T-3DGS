@@ -69,11 +69,29 @@ def getNerfppNorm(cam_info):
 
     return {"translate": translate, "radius": radius}
 
+def match_masks(masks_folder, image_names):
+    """Map training image names to mask paths. Images left out of the result have no mask."""
+    image_names = natsorted(image_names)
+    masks = natsorted(name for name in os.listdir(masks_folder) if name.endswith(".png"))
+    stems = [name[:-len(".png")] for name in masks]
+
+    if masks and len(masks) == len(image_names):
+        pairs = zip(image_names, masks)
+    elif masks and all(stem.isdigit() and int(stem) < len(image_names) for stem in stems):
+        # AutoVidSeg names masks by frame index and writes none for frames without transient objects.
+        print("{} of {} training images have no mask and are used in full".format(len(image_names) - len(masks), len(image_names)))
+        pairs = ((image_names[int(stem)], name) for stem, name in zip(stems, masks))
+    else:
+        raise ValueError("Cannot match {} masks in '{}' to {} training images: provide one mask per image, "
+                         "or name each mask <index>.png by the image's position".format(len(masks), masks_folder, len(image_names)))
+    return {image_name: os.path.join(masks_folder, name) for image_name, name in pairs}
+
 def readColmapCameras(cam_extrinsics, cam_intrinsics, depths_params, images_folder, depths_folder, masks_folder, test_cam_names_list):
     cam_infos = []
 
-    train_img_names = [cam_extrinsics[key].name for key in cam_extrinsics if cam_extrinsics[key].name not in test_cam_names_list]
-    img_name2mask_name_mapping = {img_name: idx for idx, img_name in enumerate(natsorted(train_img_names))}
+    # robustnerf clean images are not used for training, so they have no masks
+    train_img_names = [extr.name for extr in cam_extrinsics.values() if extr.name not in test_cam_names_list and "clean" not in extr.name]
+    mask_paths = match_masks(masks_folder, train_img_names) if masks_folder else {}
 
     for idx, key in enumerate(cam_extrinsics):
         sys.stdout.write('\r')
@@ -113,7 +131,7 @@ def readColmapCameras(cam_extrinsics, cam_intrinsics, depths_params, images_fold
         image_path = os.path.join(images_folder, extr.name)
         image_name = extr.name
         depth_path = os.path.join(depths_folder, f"{extr.name[:-n_remove]}.png") if depths_folder != "" else ""
-        mask_path = os.path.join(masks_folder, f"{img_name2mask_name_mapping[image_name]}.png") if masks_folder and image_name not in test_cam_names_list != "" else ""
+        mask_path = mask_paths.get(image_name, "")
         cam_info = CameraInfo(uid=uid, R=R, T=T, FovY=FovY, FovX=FovX, depth_params=depth_params,
                               image_path=image_path, image_name=image_name, depth_path=depth_path,
                               width=width, height=height, is_test=image_name in test_cam_names_list,
