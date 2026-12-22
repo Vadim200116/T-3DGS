@@ -208,7 +208,7 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
                 if not pipe.disable_dilate:
                     mask = 1. - dilate_mask(1. - (viewpoint_cam.mask.squeeze(0)).float(), opt.dilate_exp)
                 else:
-                    mask = viewpoint_cam.mask
+                    mask = viewpoint_cam.mask.squeeze(0)
                 mask = mask.detach()
                 masks_bank[viewpoint_cam.image_name] = mask
                 Ll1 = torch.mean(diff * mask)
@@ -265,6 +265,12 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
                 training_report(tb_writer, iteration, Ll1, loss, l1_loss, iter_start.elapsed_time(iter_end), testing_iterations, scene, render, (pipe, background), dataset.train_test_exp, transient_maps, transient_loss, masks_bank)
             else:
                 training_report(tb_writer, iteration, Ll1, loss, l1_loss, iter_start.elapsed_time(iter_end), testing_iterations, scene, render, (pipe, background), dataset.train_test_exp, masks_bank=masks_bank)
+            if (iteration in saving_iterations):
+                print("\n[ITER {}] Saving Gaussians".format(iteration))
+                scene.save(iteration)
+                if not pipe.disable_transient:
+                    torch.save(transient_model.state_dict(), scene.model_path + f"/transient_{iteration}.pth")
+
             if iteration == saving_iterations[-1]:
                 cams = natsorted(scene.getTrainCameras(), key=lambda x: x.image_name)
                 rendered_images = []
@@ -291,17 +297,11 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
                     #transient_model.eval()
                     for viewpoint_cam in tqdm(cams):
                         gt_image = viewpoint_cam.original_image.cuda()
-                        mask = masks_bank[viewpoint_cam.image_name]
-                        masked_img = mask_frame(prep_img(gt_image), mask)
-                        masked_frames.append(masked_img)
+                        frame = prep_img(gt_image)
+                        mask = masks_bank.get(viewpoint_cam.image_name)
+                        masked_frames.append(frame if mask is None else mask_frame(frame, mask))
 
                     make_video(masked_frames, scene.model_path, "masked", fps=fps)
-
-            if (iteration in saving_iterations):
-                print("\n[ITER {}] Saving Gaussians".format(iteration))
-                scene.save(iteration)
-                if not pipe.disable_transient:
-                    torch.save(transient_model.state_dict(), scene.model_path + f"/transient_{iteration}.pth")
 
             # Densification
             if iteration < opt.densify_until_iter:
