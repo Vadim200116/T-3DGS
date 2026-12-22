@@ -28,6 +28,7 @@ def PILtoTorch(pil_image, resolution):
         return resized_image.unsqueeze(dim=-1).permute(2, 0, 1)
 
 def PILtoTorchMask(pil_mask, resolution):
+    pil_mask = pil_mask.convert("L")  # AutoVidSeg writes 1-bit masks
     resized_mask_PIL = pil_mask.resize(resolution)
     resized_mask_binary = np.where(np.array(resized_mask_PIL) > 127, 255, 0).astype(np.uint8)
     resized_mask = torch.from_numpy(np.array(resized_mask_binary)) / 255.0
