@@ -35,6 +35,15 @@ To start training with default settings:
 python train.py -s [path to dataset]
 ```
 
+### Preparing the Datasets
+
+The scene must contain an `images` folder and a COLMAP model with undistorted (`PINHOLE` or `SIMPLE_PINHOLE`) cameras in `sparse/0`.
+
+With `--eval`, images with `extra` in their names form the test set. If there are none, every 8th image is used for testing instead. Images with `clean` in their names are not used for training.
+
+- **RobustNeRF:** the images already follow this naming, but the cameras are distorted. Undistort each scene with COLMAP's `image_undistorter`, use its output folder as the scene, and move the model files there from `sparse` to `sparse/0`.
+- **On-the-go:** add the prefix `clutter` to the training images and `extra` to the test images, both in the `images` folder and in the COLMAP model.
+
 ### Customizing Training Options
 To disable specific features, use the following flags:
 - **Disable Reconstruction Uncertainty Predictor (RUP):**
