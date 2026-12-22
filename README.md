@@ -105,14 +105,14 @@ bash examples/tmr_benchmark.sh
 ## Citation
 If you find this work useful in your research, please consider citing:
 ```bibtex
-@misc{pryadilshchikov2024t3dgsremovingtransientobjects,
-      title={T-3DGS: Removing Transient Objects for 3D Scene Reconstruction}, 
-      author={Vadim Pryadilshchikov and Alexander Markin and Artem Komarichev and Ruslan Rakhimov and Peter Wonka and Evgeny Burnaev},
-      year={2024},
-      eprint={2412.00155},
-      archivePrefix={arXiv},
-      primaryClass={cs.CV},
-      url={https://arxiv.org/abs/2412.00155}, 
+@article{markin2026t3dgs,
+      title={{T-3DGS}: Removing Transient Objects for {3D} Scene Reconstruction},
+      author={Markin, Alexander and Pryadilshchikov, Vadim and Komarichev, Artem and Rakhimov, Ruslan and Burnaev, Evgeny and Wonka, Peter},
+      journal={IEEE Access},
+      year={2026},
+      note={Early Access},
+      doi={10.1109/ACCESS.2026.3762631},
+      publisher={IEEE}
 }
 ```
 
