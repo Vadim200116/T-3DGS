@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+type: software
+title: "T-3DGS: Removing Transient Objects for 3D Scene Reconstruction"
+authors:
+  - family-names: Markin
+    given-names: Alexander
+    orcid: "https://orcid.org/0009-0004-8765-8549"
+  - family-names: Pryadilshchikov
+    given-names: Vadim
+  - family-names: Komarichev
+    given-names: Artem
+  - family-names: Rakhimov
+    given-names: Ruslan
+  - family-names: Burnaev
+    given-names: Evgeny
+    orcid: "https://orcid.org/0000-0001-8424-0690"
+  - family-names: Wonka
+    given-names: Peter
+    orcid: "https://orcid.org/0000-0003-0627-9746"
+repository-code: "https://github.com/Vadim200116/T-3DGS"
+url: "https://transient-3dgs.github.io/"
+preferred-citation:
+  type: article
+  title: "T-3DGS: Removing Transient Objects for 3D Scene Reconstruction"
+  authors:
+    - family-names: Markin
+      given-names: Alexander
+      orcid: "https://orcid.org/0009-0004-8765-8549"
+    - family-names: Pryadilshchikov
+      given-names: Vadim
+    - family-names: Komarichev
+      given-names: Artem
+    - family-names: Rakhimov
+      given-names: Ruslan
+    - family-names: Burnaev
+      given-names: Evgeny
+      orcid: "https://orcid.org/0000-0001-8424-0690"
+    - family-names: Wonka
+      given-names: Peter
+      orcid: "https://orcid.org/0000-0003-0627-9746"
+  journal: "IEEE Access"
+  year: 2026
+  doi: 10.1109/ACCESS.2026.3762631
+  notes: "Early Access"
+  publisher:
+    name: IEEE
